@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wardrobe Play-through</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* VOICE: a friendly app prototype for testing, calm and clear.
+   IDEA: a morning outfit app; outfits are magazine cut-outs stuck on paper.
+   PICTURE: the phone-like game card with its flat-lay outfit, beside the live charts.
+   COLOUR and TYPE: black and white charts, clothes in their own colours, red hearts; Space Grotesk + Inter.
+   LAYOUT: tasks, then game (left) and charts (right); stacked on phones. */
+:root{color-scheme:light;--page:#EDEDEB;--card:#FFFFFF;--ink:#141414;--muted:#5E5E5C;--line:#E2E2E0;--paper:#F7F3EA;--display:'Space Grotesk','Helvetica Neue',Arial,sans-serif;--text:'Inter','Helvetica Neue',Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 var(--text);overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:28px max(16px,4vw) 64px;display:flex;flex-direction:column;gap:18px}
+h1{font-family:var(--display);font-size:clamp(28px,5vw,40px);line-height:1.08;margin:0 0 6px}
+h2{font-family:var(--display);font-size:22px;line-height:1.2;margin:0}
+h3{font-family:var(--display);font-size:16px;margin:0}
+p{margin:0}.muted{color:var(--muted)}
+.card{background:var(--card);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px}
+button{font:inherit;font-size:15px;font-weight:500;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 18px;cursor:pointer;min-height:44px}
+button:hover{border-color:var(--ink)}button.main{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:focus-visible,textarea:focus-visible{outline:3px solid #6B8FD6;outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fff"/><rect width="2.6" height="6" fill="#141414"/></pattern>
+</defs></svg>
+
+<div class="wrap">
+  <header>
+    <h1>Wardrobe play-through</h1>
+    <p class="muted" style="max-width:68ch">Imagine this is your wardrobe. Play 10 days with the app and watch your charts change. A mock-up with example clothes.</p>
+  </header>
+
+  <style>
+  .tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+  .task{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:14px;border:1.5px solid var(--line);font-size:14px}
+  .task .tk{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:grid;place-items:center;font-size:13px;font-weight:700}
+  .task.now{border-color:var(--ink)}.task.done .tk{background:var(--ink);border-color:var(--ink);color:#fff}
+  .defs{font-size:14px;color:var(--muted)}
+  .defs b{color:var(--ink)}
+  </style>
+  <div class="card">
+    <h3>Suggested way to play</h3>
+    <div class="tasks" id="tasks"></div>
+    <p class="defs"><b>Surprise me:</b> something different but still your style: a colour you don’t usually wear, an accessory, or something forgotten. <b>Something familiar:</b> the clothes you wear most often.</p>
+  </div>
+
+  <style>
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+  @media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}}
+  .game{min-height:560px}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .dayno{font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.02em;color:var(--muted)}
+  .weather{font-size:13px;color:var(--muted);background:#F2F2F0;border-radius:999px;padding:3px 10px}
+  .q{font-family:var(--display);font-size:26px;line-height:1.15;margin:0}
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .choice{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 10px;border-radius:18px;font-size:16px;font-weight:600;min-height:130px;justify-content:center}
+  .choice svg{width:46px;height:46px}
+  .choice small{font-weight:400;font-size:13px;color:var(--muted)}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .lay{position:relative;aspect-ratio:4/3;background:var(--paper);border-radius:16px;overflow:hidden}
+  .cut{position:absolute;filter:drop-shadow(0 0 0 #fff) drop-shadow(2px 3px 0 rgba(0,0,0,.12));transition:transform .3s}
+  .cut svg{width:100%;height:auto;display:block;filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff)}
+  .tagline{font-size:14px;color:var(--muted)}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;padding:4px 10px;border-radius:999px;background:#F2F2F0}
+  .badge svg{width:18px;height:18px}
+  .pick{display:flex;flex-direction:column;gap:10px}
+  .slot h4{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--muted)}
+  .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px}
+  .opt{padding:4px;border-radius:12px;min-height:0;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:500;line-height:1.2;gap:2px}
+  .opt svg{width:46px;height:46px}
+  .opt[aria-pressed="true"]{border-color:var(--ink);background:#F2F2F0;box-shadow:inset 0 0 0 1.5px var(--ink)}
+  .polaroid{background:#fff;padding:12px 12px 40px;border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.12);transform:rotate(-1.5deg);position:relative;max-width:460px;margin:0 auto;width:100%}
+  .polaroid .cap{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-family:var(--display);font-weight:500}
+  @keyframes flash{0%{opacity:.95}100%{opacity:0}}
+  .flash{position:absolute;inset:0;background:#fff;animation:flash .6s ease-out forwards;pointer-events:none;border-radius:16px}
+  .love{display:inline-flex;align-items:center;gap:8px}
+  .love svg{width:22px;height:22px}
+  .love[aria-pressed="true"]{border-color:#D62828;color:#D62828}
+  textarea{font:inherit;font-size:16px;width:100%;min-height:70px;border:1.5px solid var(--line);border-radius:12px;padding:10px}
+  .seg{display:flex;gap:8px;flex-wrap:wrap}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .shopico{width:64px;height:64px}
+  </style>
+  <div class="layout">
+    <div class="card game" id="game" aria-live="polite"></div>
+
+    <div class="card" id="charts">
+      <style>
+      .fig svg{width:100%;height:auto;display:block}
+      .fig text{font-family:var(--text);font-size:12px;fill:var(--muted)}
+      .fig .lbl{font-weight:600;fill:var(--ink)}
+      .mk{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;padding:8px 12px;border-radius:12px;background:#F6F6F4}
+      .mk span{display:inline-flex;align-items:center;gap:6px}.mk svg{width:20px;height:20px;flex:none}
+      .ch{display:flex;flex-direction:column;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+      .ch:last-child{border-bottom:0;padding-bottom:0}
+      .note{font-size:13px;padding:10px 12px;border-radius:12px;background:#F6F6F4}
+      </style>
+      <div class="ch"><h3>Outfits you’ve worn</h3><div class="mk" id="kTees"></div><div class="fig" id="tees"></div></div>
+      <div class="ch"><h3>How much of your wardrobe you wear</h3><div class="fig" id="line"></div></div>
+      <div class="ch"><h3>Your clothes shopping</h3><div class="mk" id="kShop"></div><div class="fig" id="shop"></div><p class="note" id="shopNote">Tap a trolley to see your note.</p></div>
+    </div>
+  </div>
+  <p class="muted" style="font-size:13px">Mock-up for the HCD group project (Team 3). The app’s suggestions are made from simple rules, not a real serendipity engine.</p>
+</div>
+
+<script>
+/* Wardrobe icons: felt-tip sketch style.
+   Each item: shape (outline path, 100 x 100 box), fill colour, optional decor (pattern drawn inside the shape) and lines (seams, drawn in pen). */
+(function(){
+  const PEN = '#1a1a1a';
+  const SH = {
+    tee: 'M33 16 L14 28 L22 44 L30 40 L30 88 L70 88 L70 40 L78 44 L86 28 L67 16 C63 23 57 26 50 26 C43 26 37 23 33 16 Z',
+    longTop: 'M34 14 L16 24 L8 72 L20 74 L28 42 L28 90 L72 90 L72 42 L80 74 L92 72 L84 24 L66 14 C62 21 57 24 50 24 C43 24 38 21 34 14 Z',
+    shirt: 'M34 14 L16 24 L8 72 L20 74 L28 42 L28 90 L72 90 L72 42 L80 74 L92 72 L84 24 L66 14 L50 26 Z',
+    jacket: 'M33 12 L14 22 L7 74 L20 76 L27 42 L27 90 L73 90 L73 42 L80 76 L93 74 L86 22 L67 12 L50 30 Z',
+    cami: 'M33 14 L39 14 L41 32 L59 32 L61 14 L67 14 L69 36 L80 84 L20 84 L31 36 Z',
+    jeans: 'M28 10 L72 10 L76 92 L56 92 L50 40 L44 92 L24 92 Z',
+    wide: 'M31 10 L69 10 L86 92 L56 92 L50 42 L44 92 L14 92 Z',
+    long: 'M36 10 L64 10 L84 90 C62 96 38 96 16 90 Z',
+    mini: 'M34 14 L66 14 L80 78 C60 84 40 84 20 78 Z',
+    dress: 'M38 8 L44 8 L44 24 L56 24 L56 8 L62 8 L64 32 L82 92 C60 97 40 97 18 92 L36 32 Z',
+    sneaker: 'M10 52 L14 38 L30 36 L46 46 L72 50 C86 52 92 58 92 66 L92 72 L10 72 Z',
+    flat: 'M8 60 C10 52 22 50 34 52 L60 54 C78 54 92 58 92 66 L92 70 L8 70 Z',
+    boot: 'M24 14 L52 14 L54 52 L80 58 C90 61 92 66 92 72 L92 80 L20 80 L22 52 Z',
+    scarf: 'M16 16 L84 12 L88 82 L12 86 Z'
+  };
+  const dots = (c, r, step, off) => { let s = ''; for(let y = off; y < 100; y += step) for(let x = off + ((y / step) % 2 ? step / 2 : 0); x < 100; x += step) s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`; return s; };
+  const stripes = (c, w, step) => { let s = ''; for(let y = 30; y < 100; y += step) s += `<rect x="0" y="${y}" width="100" height="${w}" fill="${c}"/>`; return s; };
+  const checks = (c1, c2) => { let s = ''; for(let i = 0; i < 100; i += 12){ s += `<rect x="${i}" y="0" width="5" height="100" fill="${c1}" opacity=".55"/><rect x="0" y="${i}" width="100" height="5" fill="${c2}" opacity=".55"/>`; } return s; };
+  const flower = (x, y, r, c, mid) => { let s = ''; for(let k = 0; k < 5; k++){ const a = k * 2 * Math.PI / 5; s += `<circle cx="${x + Math.cos(a) * r}" cy="${y + Math.sin(a) * r}" r="${r * 0.75}" fill="${c}"/>`; } return s + `<circle cx="${x}" cy="${y}" r="${r * 0.55}" fill="${mid}"/>`; };
+  const knit = (c) => { let s = ''; for(let x = 6; x < 100; x += 9) for(let y = 18; y < 100; y += 6) s += `<path d="M${x} ${y} l3.5 4 l3.5 -4" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`; return s; };
+  const line = (d, w) => `<path d="${d}" fill="none" stroke="${PEN}" stroke-width="${w || 2.4}" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+  const ITEMS = [
+    // worn often (8)
+    {id: 'tee', name: 'Flower t-shirt', slot: 'top', often: true, shape: SH.tee, fill: '#FFFFFF', decor: flower(58, 48, 4.5, '#E86A92', '#F4C542') + flower(64, 58, 2.6, '#7BB6E0', '#fff')},
+    {id: 'blouse', name: 'Cream blouse', slot: 'top', often: true, shape: SH.longTop, fill: '#F3E6CC', lines: line('M50 34 L50 90', 1.6) + `<path d="M50 24 C44 24 38 21 34 14 C28 24 32 36 42 36 C47 36 50 31 50 24 Z" fill="#FFFFFF" stroke="#1a1a1a" stroke-width="2.2" stroke-linejoin="round"/><path d="M50 24 C56 24 62 21 66 14 C72 24 68 36 58 36 C53 36 50 31 50 24 Z" fill="#FFFFFF" stroke="#1a1a1a" stroke-width="2.2" stroke-linejoin="round"/>`, decor: [40, 52, 64, 76].map(y => `<circle cx="54" cy="${y}" r="1.8" fill="${PEN}"/>`).join('')},
+    {id: 'pink', name: 'Pink jumper', slot: 'layer', often: true, shape: SH.longTop, fill: '#F2A7C3', lines: line('M30 82 L70 82', 1.6) + line('M10 66 L21 68', 1.6) + line('M79 68 L90 66', 1.6)},
+    {id: 'cardi', name: 'Navy cardigan', slot: 'layer', often: true, shape: SH.shirt, fill: '#33427A', lines: line('M50 26 L50 90'), decor: [42, 56, 70].map(y => `<circle cx="46" cy="${y}" r="2.4" fill="#fff"/>`).join('')},
+    {id: 'jeans', name: 'Blue jeans', slot: 'bottom', often: true, shape: SH.jeans, fill: '#5E86C6', lines: line('M28 20 L72 20', 1.8) + line('M50 20 L50 40', 1.6) + line('M33 20 C35 28 40 30 44 28', 1.4)},
+    {id: 'skirt', name: 'Black flowy skirt', slot: 'bottom', often: true, shape: SH.long, fill: '#2A2A2A', lines: line('M42 22 C40 50 34 72 30 92', 1.4).replace(PEN, '#8a8a8a') + line('M58 22 C60 50 66 72 70 92', 1.4).replace(PEN, '#8a8a8a')},
+    {id: 'converse', name: 'White Converse', slot: 'shoes', often: true, shape: SH.sneaker, fill: '#FFFFFF', lines: line('M10 64 L92 64', 2) + line('M30 42 L36 48 M36 40 L42 47 M42 43 L46 47', 1.6), decor: `<rect x="0" y="64" width="100" height="10" fill="#E6E2D8"/><circle cx="20" cy="54" r="3" fill="none" stroke="#3a5bb5" stroke-width="1.5"/>`},
+    {id: 'slipon', name: 'Black slip-ons', slot: 'shoes', often: true, shape: SH.flat, fill: '#262626', lines: line('M34 52 C40 58 52 58 58 54', 1.6).replace(PEN, '#8a8a8a')},
+    // rarely worn (12)
+    {id: 'breton', name: 'Striped Breton top', slot: 'top', surprise: 'forgotten', shape: SH.longTop, fill: '#FFFFFF', decor: stripes('#2E3E7A', 4, 10)},
+    {id: 'check', name: 'Checked shirt', slot: 'top', surprise: 'forgotten', shape: SH.shirt, fill: '#EFE3C8', decor: checks('#C2412E', '#3E7A55'), lines: line('M50 26 L50 90') + line('M50 26 L42 36 L34 14') + line('M50 26 L58 36 L66 14')},
+    {id: 'dress', name: 'Floral midi dress', slot: 'dress', surprise: 'forgotten', shape: SH.dress, fill: '#BFD9EE', decor: flower(44, 44, 3.5, '#E86A92', '#fff') + flower(58, 60, 3.5, '#F4C542', '#fff') + flower(40, 74, 3.5, '#E86A92', '#fff') + flower(64, 82, 3.5, '#F4C542', '#fff') + flower(54, 36, 2.5, '#F4C542', '#fff')},
+    {id: 'denim', name: 'Denim jacket', slot: 'layer', surprise: 'forgotten', shape: SH.jacket, fill: '#86A9D9', lines: line('M50 30 L50 90') + line('M34 50 L45 50 L45 58 L34 58 Z', 1.6) + line('M55 50 L66 50 L66 58 L55 58 Z', 1.6) + line('M28 84 L72 84', 1.6)},
+    {id: 'boots', name: 'Ankle boots', slot: 'shoes', surprise: 'forgotten', shape: SH.boot, fill: '#8C5A3A', lines: line('M20 72 L92 72', 2) + line('M40 14 L40 40', 1.4).replace(PEN, '#E8C9A8')},
+    {id: 'blazer', name: 'Black blazer', slot: 'layer', surprise: 'forgotten', shape: SH.jacket, fill: '#2A2A2A', lines: line('M50 30 L40 18 L36 46 L50 62', 2).replace(PEN, '#d9d9d9') + line('M50 30 L60 18 L64 46 L50 62', 2).replace(PEN, '#d9d9d9'), decor: `<circle cx="50" cy="70" r="2.4" fill="#d9d9d9"/>`},
+    {id: 'mustard', name: 'Mustard jumper', slot: 'layer', surprise: 'colour', shape: SH.longTop, fill: '#E2A62A', decor: knit('#B47A10'), lines: line('M30 82 L70 82', 1.6) + line('M10 66 L21 68', 1.6) + line('M79 68 L90 66', 1.6)},
+    {id: 'green', name: 'Green wide-leg trousers', slot: 'bottom', surprise: 'colour', shape: SH.wide, fill: '#3F8E5F', lines: line('M31 20 L69 20', 1.8) + line('M50 20 L50 42', 1.6)},
+    {id: 'redskirt', name: 'Red skirt', slot: 'bottom', surprise: 'colour', shape: SH.mini, fill: '#D6382F', lines: line('M34 24 L66 24', 1.6)},
+    {id: 'scarf', name: 'Spotty silk scarf', slot: 'accessory', surprise: 'accessory', shape: SH.scarf, fill: '#FFFFFF', decor: dots('#3F8E5F', 2.6, 11, 6), lines: `<path d="M23 23 L77 20 L80 75 L20 78 Z" fill="none" stroke="#3F8E5F" stroke-width="2"/>`},
+    {id: 'hoops', name: 'Gold hoop earrings', slot: 'accessory', surprise: 'accessory', custom: true},
+    {id: 'bee', name: 'Bee pendant necklace', slot: 'accessory', surprise: 'accessory', custom: true},
+    // bought during the game
+    {id: 'sequin', name: 'Sparkly sequin top', slot: 'top', bought: true, shape: SH.cami, fill: '#E2C46A', decor: dots('#FFF3C4', 2.2, 7, 4) + dots('#B48F2E', 1.6, 9, 8)}
+  ];
+
+  function draw(it){
+    const uid = 'c' + it.id + Math.random().toString(36).slice(2, 7);
+    let body;
+    if(it.id === 'hoops'){
+      body = `<g transform="translate(2.5,2)"><circle cx="29" cy="56" r="17" fill="none" stroke="#E2B53B" stroke-width="9"/><circle cx="71" cy="56" r="17" fill="none" stroke="#E2B53B" stroke-width="9"/></g>`
+        + `<circle cx="29" cy="56" r="21.5" fill="none" stroke="${PEN}" stroke-width="2.2"/><circle cx="29" cy="56" r="12.5" fill="none" stroke="${PEN}" stroke-width="2.2"/>`
+        + `<circle cx="71" cy="56" r="21.5" fill="none" stroke="${PEN}" stroke-width="2.2"/><circle cx="71" cy="56" r="12.5" fill="none" stroke="${PEN}" stroke-width="2.2"/>`
+        + line('M29 34 L29 24 M71 34 L71 24', 2.2);
+    } else if(it.id === 'bee'){
+      body = line('M14 12 C20 50 38 62 50 62 C62 62 80 50 86 12', 1.8)
+        + `<g transform="translate(2.5,2)"><ellipse cx="50" cy="76" rx="15" ry="17" fill="#E2B53B"/></g>`
+        + `<ellipse cx="50" cy="76" rx="15" ry="17" fill="none" stroke="${PEN}" stroke-width="2.2"/>`
+        + `<ellipse cx="50" cy="78" rx="5" ry="7" fill="#1a1a1a"/><rect x="45" y="76" width="10" height="2" fill="#E2B53B"/><rect x="45" y="80" width="10" height="2" fill="#E2B53B"/>`
+        + `<ellipse cx="44" cy="71" rx="4" ry="2.6" fill="#fff" stroke="${PEN}" stroke-width="1.2"/><ellipse cx="56" cy="71" rx="4" ry="2.6" fill="#fff" stroke="${PEN}" stroke-width="1.2"/>`;
+    } else {
+      body = `<clipPath id="${uid}"><path d="${it.shape}" transform="translate(2.5,2)"/></clipPath>`
+        + `<path d="${it.shape}" transform="translate(2.5,2)" fill="${it.fill}"/>`
+        + (it.decor ? `<g clip-path="url(#${uid})">${it.decor}</g>` : '')
+        + (it.lines || '')
+        + `<path d="${it.shape}" fill="none" stroke="${PEN}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>`;
+    }
+    return `<svg viewBox="0 0 100 100" role="img" aria-label="${it.name}"><g filter="url(#wobble)">${body}</g></svg>`;
+  }
+
+  const WOBBLE = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="wobble" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></svg>`;
+  window.WARDROBE = {ITEMS, draw, WOBBLE};
+})();
+
+</script>
+<script>
+{
+const W = window.WARDROBE, INK = '#141414', RED = '#D62828';
+document.body.insertAdjacentHTML('afterbegin', W.WOBBLE);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const byId = Object.fromEntries(W.ITEMS.map(i => [i.id, i]));
+const DAYS = 10, START_WORN = W.ITEMS.filter(i => i.often).map(i => i.id), GOAL = 70;
+const CHILLY = [1, 2, 3, 5, 6, 9];
+const SHOP = {
+  4: {what: 'Socks', text: 'You ran out of socks, so you bought a new pack.', aside: 'Socks don’t count as part of your wardrobe in this game.', note: 'Ran out of socks.', adds: null},
+  8: {what: 'Sparkly sequin top', text: 'Your Christmas party is in two weeks, so you bought a sparkly sequin top to wear then.', aside: 'It’s now part of your wardrobe. The app won’t suggest it, but you can choose it for your own outfit.', note: 'For the Christmas party in two weeks.', adds: 'sequin'}
+};
+
+/* ---------- state ---------- */
+let S;
+function reset(){
+  S = {day: 1, phase: 'choose', mode: null, outfit: null, src: 'a', love: false, pickSel: {}, history: [], worn: new Set(START_WORN), owned: W.ITEMS.filter(i => !i.bought).map(i => i.id), buys: [], shopEss: null, shopNote: ''};
+  render();
+}
+const pct = () => Math.round(S.worn.size / S.owned.length * 100);
+const often = id => byId[id].often;
+
+/* ---------- outfit rules ---------- */
+const pickOne = a => a[Math.floor(Math.random() * a.length)];
+// items bought during the game are never suggested by the app; you can still pick them yourself
+const pool = (slot, oft) => S.owned.filter(id => byId[id].slot === slot && !byId[id].bought && (oft ? often(id) : !often(id)));
+function familiar(){
+  const o = {top: pickOne(pool('top', true)), bottom: pickOne(pool('bottom', true)), shoes: pickOne(pool('shoes', true))};
+  if(CHILLY.includes(S.day)) o.layer = pickOne(pool('layer', true));
+  return o;
+}
+function surprise(){
+  const o = familiar();
+  // swap in one or two rarely worn items, preferring ones not worn yet, always keeping at least one familiar item
+  const options = ['top', 'bottom', 'shoes', 'layer', 'accessory', 'dress'];
+  const fresh = id => !S.worn.has(id);
+  const swaps = 1 + (Math.random() < 0.25 ? 1 : 0);
+  const done = [];
+  for(let n = 0; n < 12 && done.length < swaps; n++){
+    const slot = pickOne(options);
+    if(done.includes(slot)) continue;
+    let cands = slot === 'dress' ? ['dress'] : pool(slot, false);
+    if(!cands.length) continue;
+    const pref = cands.filter(fresh); const id = pickOne(pref.length && Math.random() < 0.85 ? pref : cands);
+    if(slot === 'dress'){ if(done.includes('top') || done.includes('bottom')) continue; delete o.top; delete o.bottom; o.dress = id; }
+    else o[slot] = id;
+    done.push(slot);
+  }
+  const ids = Object.values(o);
+  if(!ids.some(often)) o.shoes = pickOne(pool('shoes', true));
+  return o;
+}
+const rate = o => Object.values(o).some(id => !often(id)) ? 's' : 'f';
+
+/* ---------- drawing helpers ---------- */
+const tri = (cx, cy, r) => `${cx},${cy - r} ${cx + r * 0.95},${cy + r * 0.75} ${cx - r * 0.95},${cy + r * 0.75}`;
+const heart = (cx, cy, s, f) => `<path transform="translate(${cx - 12 * s},${cy - 12 * s}) scale(${s})" d="M12 20 C4.5 14.5 3.5 10 6.2 7.3 C8.3 5.3 11 6 12 8.2 C13 6 15.7 5.3 17.8 7.3 C20.5 10 19.5 14.5 12 20 Z" fill="${f || RED}" stroke="#fff" stroke-width="${1 / s}"/>`;
+const tee = (x, y, s, k) => `<path transform="translate(${x},${y}) scale(${s})" d="M8 2 L2 6 L4.5 11 L7 10 L7 22 L21 22 L21 10 L23.5 11 L26 6 L20 2 C19 4.5 16.8 5.5 14 5.5 C11.2 5.5 9 4.5 8 2 Z" fill="${k === 's' ? INK : 'url(#hatch)'}" stroke="${INK}" stroke-width="${1.4 / s}" stroke-linejoin="round"/>`;
+const cart = (cx, cy, s, c) => `<g transform="translate(${cx - 12 * s},${cy - 12 * s}) scale(${s})" fill="none" stroke="${c}" stroke-width="${2 / s}" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4 H6 L8.5 15 H18 L20 7.5 H7"/><circle cx="10" cy="19" r="1.5" fill="${c}"/><circle cx="17" cy="19" r="1.5" fill="${c}"/></g>`;
+const ic = inner => `<svg viewBox="0 0 24 24" aria-hidden="true">${inner}</svg>`;
+
+/* flat lay: items as magazine cut-outs on paper */
+const SPOTS = {layer: [3, 8, 34, -6], top: [33, 4, 32, 3], dress: [33, 2, 36, 2], bottom: [36, 40, 30, -2], shoes: [66, 62, 28, 5], accessory: [70, 6, 24, 8]};
+function flatlay(o){
+  const spots = Object.assign({}, SPOTS);
+  if(!o.layer){ spots.top = [18, 6, 34, -3]; spots.dress = [18, 3, 38, 2]; spots.bottom = [24, 40, 32, 2]; }
+  return `<div class="lay">${Object.entries(o).map(([slot, id]) => { const [l, t, w, r] = spots[slot]; return `<div class="cut" style="left:${l}%;top:${t}%;width:${w}%;transform:rotate(${r}deg)">${W.draw(byId[id])}</div>`; }).join('')}</div>`;
+}
+const outfitText = o => Object.values(o).map(id => byId[id].name.toLowerCase()).join(', ');
+const kindBadge = (k, src) => `<span class="badge">${ic(src === 'o' ? `<polygon points="${tri(12, 13, 9)}" fill="${k === 's' ? INK : 'url(#hatch)'}" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>` : `<circle cx="12" cy="12" r="9" fill="${k === 's' ? INK : 'url(#hatch)'}" stroke="${INK}" stroke-width="1.5"/>`)}${k === 's' ? 'Surprise me' : 'Something familiar'}${src === 'o' ? ' · your own outfit' : ''}</span>`;
+
+/* ---------- tasks ---------- */
+function drawTasks(){
+  const h = S.history;
+  const t = [
+    ['Days 1 to 3: choose <b>Something familiar</b>', h.length >= 3, S.day <= 3],
+    ['Days 4 to 7: try <b>Surprise me</b>', h.length >= 7, S.day >= 4 && S.day <= 7],
+    ['At least once: choose <b>your own outfit</b>', h.some(d => d.src === 'o'), false],
+    ['Days 8 to 10: play however you like', h.length >= 10, S.day >= 8]
+  ];
+  document.getElementById('tasks').innerHTML = t.map(([txt, done, now]) => `<div class="task${done ? ' done' : now ? ' now' : ''}"><span class="tk">${done ? '✓' : ''}</span><span>${txt}</span></div>`).join('');
+}
+
+/* ---------- game screens ---------- */
+const game = document.getElementById('game');
+function header(){ return `<div class="top"><span class="dayno">DAY ${S.day} OF ${DAYS}</span><span class="weather">${CHILLY.includes(S.day) ? 'Chilly today' : 'Mild today'}</span></div>`; }
+function render(){
+  drawTasks(); drawCharts();
+  const P = S.phase;
+  if(P === 'choose'){
+    game.innerHTML = header() + `<p class="q">What are you wearing today?</p>
+      <div class="choices">
+        <button class="choice" data-mode="s">${ic('<circle cx="12" cy="12" r="9" fill="#141414"/>')}Surprise me<small>Something a bit different</small></button>
+        <button class="choice" data-mode="f">${ic('<circle cx="12" cy="12" r="9" fill="url(#hatch)" stroke="#141414" stroke-width="1.5"/>')}Something familiar<small>Your usual clothes</small></button>
+      </div>`;
+    game.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { S.mode = b.dataset.mode; S.outfit = S.mode === 's' ? surprise() : familiar(); S.src = 'a'; S.phase = 'outfit'; render(); });
+  }
+  if(P === 'outfit'){
+    game.innerHTML = header() + `<p class="q">Here’s today’s outfit</p>${kindBadge(S.mode, 'a')}${flatlay(S.outfit)}<p class="tagline">${outfitText(S.outfit)}</p>
+      <div class="row"><button class="main" id="wear">Wear this</button><button id="shuffle">Shuffle</button><button id="own">I’ll choose my own</button></div>`;
+    game.querySelector('#wear').onclick = () => { S.phase = 'photo'; render(); };
+    game.querySelector('#shuffle').onclick = () => { S.outfit = S.mode === 's' ? surprise() : familiar(); render(); };
+    game.querySelector('#own').onclick = () => { S.pickSel = {}; S.phase = 'pick'; render(); };
+  }
+  if(P === 'pick'){
+    const sel = S.pickSel, slots = [['top', 'Top'], ['bottom', 'Bottoms'], ['dress', 'Or a dress'], ['shoes', 'Shoes'], ['layer', 'Layer (optional)'], ['accessory', 'Accessory (optional)']];
+    const ok = sel.shoes && (sel.dress || (sel.top && sel.bottom));
+    game.innerHTML = header() + `<p class="q">Choose your own outfit</p><p class="tagline">Pick a top and bottoms (or a dress) and shoes. A layer and an accessory are optional.</p>
+      <div class="pick">${slots.map(([slot, label]) => `<div class="slot"><h4>${label}</h4><div class="opts">${S.owned.filter(id => byId[id].slot === slot).map(id => `<button class="opt" data-slot="${slot}" data-id="${id}" aria-pressed="${sel[slot] === id}">${W.draw(byId[id])}${byId[id].name}</button>`).join('')}</div></div>`).join('')}</div>
+      <div class="row"><button class="main" id="done" ${ok ? '' : 'disabled'}>Done</button><button id="back">Back to the app’s outfit</button></div>`;
+    game.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      const {slot, id} = b.dataset;
+      if(sel[slot] === id) delete sel[slot]; else { sel[slot] = id; if(slot === 'dress'){ delete sel.top; delete sel.bottom; } if(slot === 'top' || slot === 'bottom') delete sel.dress; }
+      const y = scrollY; render(); scrollTo(0, y);
+    });
+    game.querySelector('#done').onclick = () => { S.outfit = Object.assign({}, sel); S.src = 'o'; S.mode = rate(S.outfit); S.phase = 'rated'; render(); };
+    game.querySelector('#back').onclick = () => { S.phase = 'outfit'; render(); };
+  }
+  if(P === 'rated'){
+    const s = S.mode === 's';
+    game.innerHTML = header() + `<p class="q">Nice choice</p>${flatlay(S.outfit)}<p>${s ? 'This counts as <b>Surprise me</b>, because it includes something you don’t usually wear.' : 'This counts as <b>Something familiar</b>, because it’s all from the clothes you wear most often.'}</p>${kindBadge(S.mode, 'o')}
+      <div class="row"><button class="main" id="go">Get dressed</button></div>`;
+    game.querySelector('#go').onclick = () => { S.phase = 'photo'; render(); };
+  }
+  if(P === 'photo'){
+    game.innerHTML = header() + `<p class="q">Take a picture on your way out</p><p class="tagline">In the real app, this photo would tell the app what you actually wore.</p>${flatlay(S.outfit)}
+      <div class="row"><button class="main" id="snap">Take picture</button></div>`;
+    game.querySelector('#snap').onclick = () => { S.love = false; S.phase = 'snapped'; render(); };
+  }
+  if(P === 'snapped'){
+    game.innerHTML = header() + `<div class="polaroid">${flatlay(S.outfit)}<div class="cap">Day ${S.day}</div>${reduce ? '' : '<div class="flash"></div>'}</div>${kindBadge(S.mode, S.src)}
+      <div class="row"><button class="love" id="love" aria-pressed="${S.love}">${ic(heart(12, 12, 0.95, S.love ? RED : '#fff').replace('stroke="#fff"', `stroke="${RED}"`))}Love it</button><button class="main" id="next">${SHOP[S.day] ? 'Next' : S.day === DAYS ? 'See my results' : 'Next day'}</button></div>`;
+    game.querySelector('#love').onclick = () => { S.love = !S.love; render(); };
+    game.querySelector('#next').onclick = commitDay;
+  }
+  if(P === 'shop'){
+    const sh = SHOP[S.day];
+    game.innerHTML = header() + `<p class="q">You went clothes shopping</p>
+      <div class="row" style="align-items:center">${sh.adds ? `<div style="width:90px">${W.draw(byId[sh.adds])}</div>` : `<svg class="shopico" viewBox="0 0 24 24">${cart(12, 12, 0.9, INK)}</svg>`}<p style="flex:1;min-width:200px">${sh.text} <span class="muted">${sh.aside}</span></p></div>
+      <p><b>Was it an essential buy?</b></p>
+      <div class="seg"><button data-e="1" aria-pressed="${S.shopEss === true}">Essential</button><button data-e="0" aria-pressed="${S.shopEss === false}">Non-essential</button></div>
+      <label for="snote"><b>Add a note</b> <span class="muted">(optional)</span></label><textarea id="snote">${S.shopNote}</textarea>
+      <div class="row"><button class="main" id="save" ${S.shopEss === null ? 'disabled' : ''}>${S.day === DAYS ? 'See my results' : 'Next day'}</button></div>`;
+    const ta = game.querySelector('#snote'); ta.oninput = () => S.shopNote = ta.value;
+    game.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { S.shopEss = b.dataset.e === '1'; S.shopNote = ta.value; render(); });
+    game.querySelector('#save').onclick = () => {
+      S.buys.push({day: S.day, what: sh.what, ess: S.shopEss, note: S.shopNote.trim()});
+      if(sh.adds){ S.owned.push(sh.adds); }
+      S.history[S.history.length - 1].shop = true;
+      nextDay();
+    };
+  }
+  if(P === 'end'){
+    const back = [...S.worn].filter(id => !often(id) && !byId[id].bought);
+    game.innerHTML = `<p class="q">10 days done</p>
+      <p>You started wearing <b>40%</b> of your wardrobe. You’re now at <b>${pct()}%</b>${pct() >= GOAL ? `, and you’ve reached your goal of ${GOAL}%!` : `, on the way to your goal of ${GOAL}%.`}</p>
+      <p>${back.length ? `Brought back into your rotation: ${back.map(id => byId[id].name.toLowerCase()).join(', ')}.` : 'You stuck with your usual clothes this time.'}</p>
+      <div class="opts" style="grid-template-columns:repeat(auto-fill,minmax(64px,1fr))">${back.map(id => `<div class="opt" style="border:0">${W.draw(byId[id])}</div>`).join('')}</div>
+      <div class="row"><button class="main" id="again">Play again</button></div>`;
+    game.querySelector('#again').onclick = reset;
+  }
+}
+function commitDay(){
+  Object.values(S.outfit).forEach(id => S.worn.add(id));
+  S.history.push({k: S.mode, src: S.src, love: S.love, outfit: S.outfit, worn: pct(), shop: false});
+  if(SHOP[S.day]){ S.shopEss = null; S.shopNote = SHOP[S.day].note; S.phase = 'shop'; render(); return; }
+  nextDay();
+}
+function nextDay(){
+  S.history[S.history.length - 1].worn = pct();
+  if(S.day >= DAYS){ S.phase = 'end'; render(); return; }
+  S.day++; S.phase = 'choose'; S.mode = null; render();
+  if(innerWidth < 860) game.scrollIntoView({block: 'start', behavior: reduce ? 'auto' : 'smooth'});
+}
+
+/* ---------- charts ---------- */
+document.getElementById('kTees').innerHTML = [
+  [tee(-2, 0, 0.95, 's'), 'Surprise me'], [tee(-2, 0, 0.95, 'f'), 'Something familiar'],
+  [`<polygon points="${tri(12, 12, 8)}" fill="${INK}"/>`, 'Your own outfit'], [heart(12, 12, 0.95), 'Loved it'], [cart(12, 12, 0.95, INK), 'Clothes shopping']
+].map(([s, t]) => `<span>${ic(s)}${t}</span>`).join('');
+document.getElementById('kShop').innerHTML = [
+  [`<circle cx="12" cy="12" r="10.5" fill="none" stroke="${INK}" stroke-width="1.6"/>` + cart(12, 12, 0.62, INK), 'Essential'], [cart(12, 12, 0.9, INK), 'Non-essential']
+].map(([s, t]) => `<span>${ic(s)}${t}</span>`).join('');
+
+function drawCharts(){
+  const H0 = S.history;
+  // t-shirt row: 10 days
+  { const tel = document.getElementById('tees'), Wd = Math.max(300, tel.clientWidth || 360), cw = Math.min(46, Wd / DAYS), Hh = cw + 52; let s = `<svg viewBox="0 0 ${Wd} ${Hh}" role="img" aria-label="Outfits worn so far">`;
+    for(let i = 0; i < DAYS; i++){
+      const x = i * (Wd / DAYS) + (Wd / DAYS - cw) / 2 + 3, y = 22, d = H0[i];
+      if(!d){ s += `<rect x="${x + 3}" y="${y + 3}" width="${cw - 12}" height="${cw - 8}" rx="4" fill="none" stroke="#D2D2D0" stroke-dasharray="3 3"/>`; continue; }
+      s += tee(x, y, (cw - 6) / 28, d.k);
+      if(d.src === 'o') s += `<polygon points="${tri(x + (cw - 6) / 2, y - 10, 6)}" fill="${INK}"/>`;
+      if(d.love) s += heart(x + cw - 10, y + cw - 9, 0.85);
+      if(d.shop) s += cart(x + (cw - 6) / 2, y + cw + 12, 0.7, INK);
+    }
+    s += `<text x="0" y="${Hh - 2}">Day 1</text><text x="${Wd}" y="${Hh - 2}" text-anchor="end">Day 10</text></svg>`;
+    document.getElementById('tees').innerHTML = s; }
+  // line chart: start 40, goal 70
+  { const el = document.getElementById('line'), Wd = Math.min(560, Math.max(300, el.clientWidth || 480)), Hh = 230, L = 40, R = 78, T = 22, B = 28, iw = Wd - L - R, ih = Hh - T - B, YMIN = 30, YMAX = 90;
+    const x = i => L + i * iw / DAYS, y = p => T + ih - (p - YMIN) / (YMAX - YMIN) * ih;
+    let s = `<svg viewBox="0 0 ${Wd} ${Hh}" role="img" aria-label="Share of wardrobe worn, now ${pct()}%"><text x="${L}" y="12" class="lbl">% of wardrobe worn</text>`;
+    [30, 40, 50, 60, 70, 80, 90].forEach(t => s += `<line x1="${L}" x2="${Wd - R}" y1="${y(t)}" y2="${y(t)}" stroke="#EDEDEB"/><text x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${t}%</text>`);
+    s += `<line x1="${L}" x2="${Wd - R}" y1="${y(40)}" y2="${y(40)}" stroke="#8E8E8C" stroke-width="2" stroke-dasharray="3 5"/><text x="${Wd - R + 8}" y="${y(40) + 4}" class="lbl">Start 40%</text>`;
+    s += `<line x1="${L}" x2="${Wd - R}" y1="${y(GOAL)}" y2="${y(GOAL)}" stroke="${INK}" stroke-width="2" stroke-dasharray="3 5"/><text x="${Wd - R + 8}" y="${y(GOAL) + 4}" class="lbl">Goal ${GOAL}%</text>`;
+    const pts = [[x(0), y(40)]].concat(H0.map((d, i) => [x(i + 1), y(Math.min(YMAX, d.worn))]));
+    s += `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    H0.forEach((d, i) => { const cx = x(i + 1), cy = y(Math.min(YMAX, d.worn)), f = d.k === 's' ? INK : 'url(#hatch)';
+      s += d.src === 'a' ? `<circle cx="${cx}" cy="${cy}" r="5.5" fill="${f}" stroke="${INK}" stroke-width="1.5"/>` : `<polygon points="${tri(cx, cy, 6.5)}" fill="${f}" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/>`; });
+    if(H0.length){ const v = H0[H0.length - 1].worn, ly = Math.abs(y(v) - y(GOAL)) < 14 ? y(GOAL) + 16 : Math.abs(y(v) - y(40)) < 14 ? y(40) - 12 : y(v) + 4; s += `<text x="${Wd - R + 8}" y="${ly}" class="lbl">Now ${v}%</text>`; }
+    s += `<text x="${L}" y="${Hh - 6}">Start</text><text x="${Wd - R}" y="${Hh - 6}" text-anchor="end">Day 10</text></svg>`;
+    el.innerHTML = s; }
+  // trolleys per week
+  { const el = document.getElementById('shop'), Wd = Math.min(480, Math.max(300, el.clientWidth || 420)), Hh = 130, cw = Wd / 2, ph = Hh - 34;
+    let s = `<svg viewBox="0 0 ${Wd} ${Hh}" role="img" aria-label="Clothes shopping each week">`;
+    [[1, 7], [8, 10]].forEach(([a, b2], k) => {
+      const x = k * cw, list = S.buys.filter(b => b.day >= a && b.day <= b2);
+      s += `<rect x="${x + 4}" y="4" width="${cw - 8}" height="${ph}" rx="12" fill="#F6F6F4"/><text x="${x + cw / 2}" y="${Hh - 8}" text-anchor="middle">Week ${k + 1}</text>`;
+      if(!list.length) s += `<text x="${x + cw / 2}" y="${4 + ph / 2 + 4}" text-anchor="middle">No clothes shopping</text>`;
+      list.forEach((b, j) => { const cx = x + cw / 2 + (j - (list.length - 1) / 2) * 50, cy = 4 + ph / 2;
+        s += `<g class="hit" tabindex="0" role="button" data-b="${S.buys.indexOf(b)}" style="cursor:pointer;outline:none" aria-label="${b.what}"><circle cx="${cx}" cy="${cy}" r="22" fill="#fff" stroke="${b.ess ? INK : 'transparent'}" stroke-width="2"/>${cart(cx, cy, b.ess ? 1.15 : 1.4, INK)}</g>`; });
+    });
+    el.innerHTML = s + `</svg>`;
+    el.querySelectorAll('.hit').forEach(g => { const show = () => { const b = S.buys[+g.dataset.b]; document.getElementById('shopNote').textContent = `${b.what}, day ${b.day}. ${b.ess ? 'Essential' : 'Non-essential'}.${b.note ? ` “${b.note}”` : ''}`; };
+      g.onclick = show; g.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); show(); } }; });
+    if(!S.buys.length) document.getElementById('shopNote').textContent = 'Tap a trolley to see your note.'; }
+}
+const roCharts = new ResizeObserver(() => drawCharts());
+roCharts.observe(document.getElementById('charts'));
+reset();
+}
+</script>
+</body>
+</html>
